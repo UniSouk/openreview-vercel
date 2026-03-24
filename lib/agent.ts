@@ -1,5 +1,8 @@
 import { DurableAgent } from "@workflow/ai/agent";
+import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
+import type { LanguageModelV2 } from "@ai-sdk/provider";
 
+import { env } from "@/lib/env";
 import type { SkillMetadata } from "@/lib/skills";
 import { buildSkillsPrompt } from "@/lib/skills";
 import { createBashTool } from "@/lib/tools/bash";
@@ -78,8 +81,14 @@ export const createAgent = (
     .filter(Boolean)
     .join("\n\n");
 
+  const provider = createOpenAICompatible({
+    name: "custom-llm",
+    apiKey: env.LLM_API_KEY,
+    baseURL: env.LLM_BASE_URL,
+  });
+
   return new DurableAgent({
-    model: "anthropic/claude-sonnet-4.6",
+    model: async () => provider(env.LLM_MODEL) as unknown as LanguageModelV2,
     system,
     tools: {
       bash: createBashTool(sandboxId),
