@@ -44,6 +44,9 @@ export const runAgent = async (
           `[agent] step: ${step.usage.inputTokens ?? 0} in / ${step.usage.outputTokens ?? 0} out`
         );
       },
+      onError: (event) => {
+        console.log(`[agent] error: ${JSON.stringify(event)}`)
+      },
       prepareStep: ({ messages }) => {
         const trimmed = messages.map((msg) => {
           if (msg.role !== "tool" || !Array.isArray(msg.content)) {
