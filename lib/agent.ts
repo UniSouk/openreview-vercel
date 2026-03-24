@@ -81,14 +81,20 @@ export const createAgent = (
     .filter(Boolean)
     .join("\n\n");
 
-  const provider = createOpenAICompatible({
-    name: "custom-llm",
-    apiKey: env.LLM_API_KEY,
-    baseURL: env.LLM_BASE_URL,
-  });
+  const model: string | (() => Promise<LanguageModelV2>) =
+    env.LLM_BASE_URL && env.LLM_API_KEY
+      ? async () => {
+          const provider = createOpenAICompatible({
+            name: "custom-llm",
+            apiKey: env.LLM_API_KEY!,
+            baseURL: env.LLM_BASE_URL!,
+          });
+          return provider(env.LLM_MODEL) as unknown as LanguageModelV2;
+        }
+      : env.LLM_MODEL;
 
   return new DurableAgent({
-    model: async () => provider(env.LLM_MODEL) as unknown as LanguageModelV2,
+    model,
     system,
     tools: {
       bash: createBashTool(sandboxId),
